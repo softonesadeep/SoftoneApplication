@@ -1,0 +1,47 @@
+<div class="task-filters">
+  <div class="filter-group">
+    <input
+      type="text"
+      placeholder="Search tasks..."
+      class="search-input"
+      [value]="currentSearchTerm()"
+      (input)="onSearchChange(searchInputEl.value)"
+      #searchInputEl>
+  </div>
+
+  <div class="filter-group">
+    <select
+      class="filter-select"
+      [value]="currentStatus()"
+      (change)="onStatusChange(statusSelectEl.value)"
+      #statusSelectEl>
+      <option value="">All Status</option>
+      @for (status of statusOptions; track status.value) {
+        <option [value]="status.value">{{ status.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <select
+      class="filter-select"
+      [value]="currentPriority()"
+      (change)="onPriorityChange(prioritySelectEl.value)"
+      #prioritySelectEl>
+      <option value="">All Priority</option>
+      @for (priority of priorityOptions; track priority.value) {
+        <option [value]="priority.value">{{ priority.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-group">
+  </div>
+
+  <button
+    class="clear-filters-btn"
+    (click)="onClearFilters()"
+    [disabled]="!hasActiveFilters()">
+    Clear
+  </button>
+</div>

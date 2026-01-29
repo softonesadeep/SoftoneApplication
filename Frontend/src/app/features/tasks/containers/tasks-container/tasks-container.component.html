@@ -1,0 +1,126 @@
+<div class="tasks-container">
+  <header class="tasks-header">
+    <div class="task-stats">
+      <div class="stat">
+        <span class="stat-value">{{ taskStats().total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ taskStats().inProgress }}</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ taskStats().completed }}</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      @if (taskStats().overdue > 0) {
+        <div class="stat stat-warning">
+          <span class="stat-value">{{ taskStats().overdue }}</span>
+          <span class="stat-label">Overdue</span>
+        </div>
+      }
+    </div>
+
+    <div class="header-actions">
+      <app-task-filters
+        [filters]="filters()"
+        (filtersChange)="onFiltersChange($event)"
+        (clearFilters)="onClearFilters()">
+      </app-task-filters>
+
+      <div class="view-toggle">
+        <button
+          class="btn"
+          [class.active]="viewMode() === 'list'"
+          (click)="setViewMode('list')">
+          📋 List
+        </button>
+        <button
+          class="btn"
+          [class.active]="viewMode() === 'board'"
+          (click)="setViewMode('board')">
+          📊 Board
+        </button>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        (click)="onCreateTask()"
+        [disabled]="isLoading()">
+        ➕ Create Task
+      </button>
+    </div>
+  </header>
+
+  <main class="tasks-main">
+    <div class="tasks-layout">
+      <div class="tasks-list-section">
+        @if (isLoading()) {
+          <app-loading-spinner message="Loading tasks..."></app-loading-spinner>
+        } @else {
+          @if (viewMode() === 'list' && filteredTasks().length > 0) {
+            <app-task-list
+              [tasks]="filteredTasks()"
+              (taskEdit)="onTaskSelect($event)"
+              (taskUpdate)="onTaskUpdate($event)"
+              (taskDelete)="onTaskDelete($event)">
+            </app-task-list>
+          }
+
+          @if (viewMode() === 'board' && filteredTasks().length > 0) {
+            <app-task-board
+              [tasksByStatus]="tasksByStatus()"
+              (taskMove)="onTaskMove($event)"
+              (taskSelect)="onTaskSelect($event)">
+            </app-task-board>
+          }
+
+          @if (filteredTasks().length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              @if (tasks().length === 0) {
+                <h3>No tasks yet</h3>
+                <p>Create your first task to get started with task management.</p>
+                <button class="btn btn-primary" (click)="onCreateTask()">
+                  Create Your First Task
+                </button>
+              } @else {
+                <h3>No tasks found</h3>
+                <p>No tasks match your current filters. Try adjusting your search criteria.</p>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <div class="tasks-form-section">
+        @if (showCreateForm()) {
+          <app-task-form
+            mode="create"
+            (save)="onSaveTask($event)"
+            (cancel)="onCancelCreate()"
+            (delete)="onCancelCreate()">
+          </app-task-form>
+        }
+        @if (selectedTask()) {
+          <app-task-form
+            mode="edit"
+            [task]="selectedTask() || undefined"
+            (save)="onSaveEdit($event)"
+            (cancel)="onCancelEdit()"
+            (delete)="onDeleteFromForm()">
+          </app-task-form>
+        }
+        @if (!showCreateForm() && !selectedTask()) {
+          <div class="form-placeholder">
+            <div class="placeholder-content">
+              <div class="placeholder-icon">📝</div>
+              <h3>Add Task</h3>
+              <p>Click the "Create Task" button above or select a task from the list to edit.</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </main>
+</div>
